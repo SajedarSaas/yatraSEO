@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  image         String?
+  role          String   @default("user") // "user" | "admin"
+  suspended     Boolean  @default(false)
+  googleId      String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  project       Project?
+  subscription  Subscription?
+  creditLedger  CreditLedger[]
+  notifications NotificationLog[]
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  email     String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Project {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url              String
+  domain           String
+  name             String
+  productSummary   String   @default("")
+  audience         String   @default("")
+  competitors      String   @default("")
+  language         String   @default("English")
+  tone             String   @default("Clear, practical, authoritative")
+  topicsToAvoid    String   @default("")
+  defaultWordCount Int      @default(2500)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  sitePages    SitePage[]
+  keywords     Keyword[]
+  topics       Topic[]
+  articles     Article[]
+  integrations Integration[]
+  schedule     Schedule?
+  jobs         Job[]
+}
+
+model SitePage {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url             String
+  title           String   @default("")
+  metaDescription String   @default("")
+  h1              String   @default("")
+  wordCount       Int      @default(0)
+  crawledAt       DateTime @default(now())
+
+  @@unique([projectId, url])
+}
+
+model Keyword {
+  id         String   @id @default(cuid())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  keyword    String
+  volume     Int      @default(0)
+  difficulty Int      @default(0)
+  intent     String   @default("informational")
+  cpc        Float    @default(0)
+  createdAt  DateTime @default(now())
+
+  topics     Topic[]
+
+  @@unique([projectId, keyword])
+}
+
+model Topic {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  keywordId   String?
+  keyword     Keyword? @relation(fields: [keywordId], references: [id], onDelete: SetNull)
+  title       String
+  mainKeyword String
+  type        String   @default("guide") // "guide" | "list" | "comparison"
+  status      String   @default("suggested") // "suggested" | "approved" | "declined" | "writing" | "done"
+  position    Int      @default(0)
+  volume      Int      @default(0)
+  difficulty  Int      @default(0)
+  intent      String   @default("informational")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  articles    Article[]
+}
+
+model Article {
+  id                String   @id @default(cuid())
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  topicId           String?
+  topic             Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  title             String
+  slug              String
+  metaTitle         String   @default("")
+  metaDescription   String   @default("")
+  contentMarkdown   String   @default("")
+  contentHtml       String   @default("")
+  wordCount         Int      @default(0)
+  coverImageUrl     String   @default("")
+  coverImageAlt     String   @default("")
+  coverImageSource  String   @default("")
+  status            String   @default("queued") // "queued" | "writing" | "checking" | "ready" | "approved" | "rejected" | "published" | "failed"
+  regenerationCount Int      @default(0)
+  feedback          String   @default("")
+  factCheckFlags    String   @default("[]")
+  sourcesJson       String   @default("[]")
+  publishedUrl      String   @default("")
+  externalPostId    String   @default("")
+  publishedAt       DateTime?
+  tokenCostUsd      Float    @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  versions      ArticleVersion[]
+  internalLinks InternalLink[]
+  jobs          Job[]
+}
+
+model ArticleVersion {
+  id              String   @id @default(cuid())
+  articleId       String
+  article         Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  version         Int
+  title           String
+  contentMarkdown String
+  feedback        String   @default("")
+  createdAt       DateTime @default(now())
+}
+
+model InternalLink {
+  id         String  @id @default(cuid())
+  articleId  String
+  article    Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  targetUrl  String
+  anchorText String
+  sourceType String  @default("site_page") // "site_page" | "article"
+}
+
+model Integration {
+  id               String   @id @default(cuid())
+  projectId        String
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type             String   // "wordpress" | "webhook"
+  enabled          Boolean  @default(false)
+  wpSiteUrl        String   @default("")
+  wpUsername       String   @default("")
+  wpAppPasswordEnc String   @default("")
+  wpDefaultStatus  String   @default("draft") // "draft" | "publish"
+  wpCategory       String   @default("")
+  wpSeoPlugin      String   @default("yoast") // "yoast" | "rankmath" | "none"
+  webhookUrl       String   @default("")
+  webhookSecretEnc String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([projectId, type])
+}
+
+model Schedule {
+  id              String    @id @default(cuid())
+  projectId       String    @unique
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  enabled         Boolean   @default(false)
+  autoPublish     Boolean   @default(false) // Manual is default per FR-22
+  daysOfWeek      String    @default("[\"mon\",\"thu\"]")
+  timezone        String    @default("UTC")
+  articlesPerWeek Int       @default(2)
+  lastRunAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Job {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  articleId String?
+  article   Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  topicId   String?
+  type      String   // "crawl" | "keywords" | "write_article" | "publish" | "refill_plan"
+  status    String   @default("queued") // "queued" | "writing" | "checking" | "ready" | "failed" | "completed"
+  step      String   @default("queued")
+  error     String   @default("")
+  attempts  Int      @default(0)
+  costUsd   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  plan                 String    @default("free") // "free" | "starter" | "growth"
+  status               String    @default("active") // "active" | "canceled" | "past_due"
+  monthlyCredits       Int       @default(2)
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model CreditLedger {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delta        Int
+  balanceAfter Int
+  reason       String
+  referenceId  String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model NotificationLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventType   String
+  referenceId String
+  email       String
+  sentAt      DateTime @default(now())
+
+  @@unique([userId, eventType, referenceId])
+}
