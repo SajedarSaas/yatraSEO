@@ -1,11 +1,24 @@
 import OpenAI from "openai";
 
-const openai = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+const openaiKey = process.env.OPENAI_API_KEY;
+const geminiKey = process.env.GEMINI_API_KEY;
+
+const client = openaiKey
+  ? new OpenAI({ apiKey: openaiKey })
+  : geminiKey
+  ? new OpenAI({
+      apiKey: geminiKey,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    })
   : null;
 
-export const FAST_MODEL = process.env.OPENAI_MODEL_FAST || "gpt-4o-mini";
-export const WRITER_MODEL = process.env.OPENAI_MODEL_WRITER || "gpt-4o";
+export const FAST_MODEL = openaiKey
+  ? process.env.OPENAI_MODEL_FAST || "gpt-4o-mini"
+  : process.env.GEMINI_MODEL_FAST || "gemini-2.5-flash";
+
+export const WRITER_MODEL = openaiKey
+  ? process.env.OPENAI_MODEL_WRITER || "gpt-4o"
+  : process.env.GEMINI_MODEL_WRITER || "gemini-2.5-flash";
 
 export interface LlmResult<T> {
   data: T;
@@ -14,7 +27,10 @@ export interface LlmResult<T> {
 }
 
 function estimateCostUsd(model: string, promptTokens: number, completionTokens: number): number {
-  // Approximate pricing per 1M tokens
+  if (!openaiKey && geminiKey) {
+    // Gemini free tier / low-cost estimate
+    return Number(((promptTokens * 0.1 + completionTokens * 0.4) / 1_000_000).toFixed(5));
+  }
   const isMini = model.includes("mini");
   const inRate = isMini ? 0.15 / 1_000_000 : 2.5 / 1_000_000;
   const outRate = isMini ? 0.6 / 1_000_000 : 10.0 / 1_000_000;
@@ -29,15 +45,15 @@ export async function generateText(params: {
   temperature?: number;
 }): Promise<LlmResult<string>> {
   const model = params.model || FAST_MODEL;
-  if (!openai) {
+  if (!client) {
     return {
-      data: `[Demo Mode — Add OPENAI_API_KEY in .env for real AI output]\n\n${params.user.slice(0, 400)}`,
+      data: `[Demo Mode — Add GEMINI_API_KEY (free) or OPENAI_API_KEY in .env for real AI output]\n\n${params.user.slice(0, 400)}`,
       costUsd: 0,
       usedFallback: true,
     };
   }
 
-  const res = await openai.chat.completions.create({
+  const res = await client.chat.completions.create({
     model,
     messages: [
       { role: "system", content: params.system },
@@ -64,7 +80,7 @@ export async function generateJson<T>(params: {
   fallback: () => T;
 }): Promise<LlmResult<T>> {
   const model = params.model || FAST_MODEL;
-  if (!openai) {
+  if (!client) {
     return {
       data: params.fallback(),
       costUsd: 0,
@@ -72,7 +88,7 @@ export async function generateJson<T>(params: {
     };
   }
 
-  const res = await openai.chat.completions.create({
+  const res = await client.chat.completions.create({
     model,
     response_format: { type: "json_object" },
     messages: [
