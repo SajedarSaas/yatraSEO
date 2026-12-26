@@ -100,18 +100,6 @@ export async function generateArticleFromTopic(params: {
       model: FAST_MODEL,
       system: "You are an SEO editor. Build a comprehensive article outline and SEO metadata based on top SERP results.",
       user: `Topic: ${topic.title}\nMain keyword: ${topic.mainKeyword}\nType: ${topic.type}\nLanguage: ${project.language}\n\nTop Search Results:\n${sourcesText}\n\nReturn JSON: { "metaTitle": string (<=60 chars), "metaDescription": string (<=155 chars), "sections": string[] (6-9 H2 headings) }`,
-      fallback: () => ({
-        metaTitle: topic.title.slice(0, 60),
-        metaDescription: `Learn everything about ${topic.mainKeyword} in this practical ${topic.type} for ${project.audience || "modern teams"}.`.slice(0, 155),
-        sections: [
-          `What is ${topic.mainKeyword}?`,
-          `Why ${topic.mainKeyword} Matters`,
-          `Step-by-Step Implementation Guide`,
-          `Key Comparison & Best Practices`,
-          `Common Mistakes to Avoid`,
-          `Frequently Asked Questions`,
-        ],
-      }),
     });
     totalCost += outlineRes.costUsd;
 
@@ -171,10 +159,7 @@ Write the complete article in Markdown now.`,
     });
     totalCost += draftRes.costUsd;
 
-    let markdown = draftRes.data;
-    if (draftRes.usedFallback) {
-      markdown = buildFallbackArticleMarkdown(topic.title, topic.mainKeyword, outlineRes.data.sections, candidateLinks.slice(0, 5));
-    }
+    const markdown = draftRes.data;
 
     // 4. Fact-check claims against retrieved sources (FR-13)
     await prisma.job.update({
@@ -191,15 +176,6 @@ Write the complete article in Markdown now.`,
       system:
         "You are a factual accuracy reviewer. Compare claims/statistics in the article against the retrieved SERP sources. Flag any specific unsupported statistics or unverified claims.",
       user: `Sources:\n${sourcesText}\n\nArticle excerpt:\n${markdown.slice(0, 5000)}\n\nReturn JSON: { "flags": [{ "claim": string, "reason": string, "severity": "warning" | "info" }] }`,
-      fallback: () => ({
-        flags: [
-          {
-            claim: "External statistics & benchmarks",
-            reason: "Review numbers and citations before publishing (add OPENAI_API_KEY for automated claim verification).",
-            severity: "info",
-          },
-        ],
-      }),
     });
     totalCost += factRes.costUsd;
 
@@ -317,9 +293,7 @@ export async function regenerateArticleWithFeedback(articleId: string, userId: s
     user: `User feedback to apply:\n${feedback}\n\nCurrent Article:\n${article.contentMarkdown}`,
   });
 
-  const newMarkdown = res.usedFallback
-    ? `${article.contentMarkdown}\n\n<!-- Revision note applied: ${feedback} -->`
-    : res.data;
+  const newMarkdown = res.data;
   const contentHtml = await marked.parse(newMarkdown);
   const wordCount = newMarkdown.replace(/[#*`>\-|]/g, " ").split(/\s+/).filter(Boolean).length;
   const nextVersion = article.regenerationCount + 2;
@@ -346,44 +320,4 @@ export async function regenerateArticleWithFeedback(articleId: string, userId: s
       tokenCostUsd: Number((article.tokenCostUsd + res.costUsd).toFixed(4)),
     },
   });
-}
-
-function buildFallbackArticleMarkdown(
-  title: string,
-  keyword: string,
-  sections: string[],
-  links: Array<{ url: string; title: string }>
-): string {
-  const linkLines = links.map((l) => `- [${l.title}](${l.url})`).join("\n");
-  return `Understanding **${keyword}** is essential for teams looking to grow organic traffic sustainably. In this guide, we break down the core workflow, practical benchmarks, and common pitfalls.
-
-## ${sections[0] || `What is ${keyword}?`}
-
-${keyword} combines structured keyword research, search-intent alignment, and consistent publishing. Instead of guessing topics, teams rely on real search demand and internal site architecture.
-
-## ${sections[1] || "Key Benefits and Comparison"}
-
-| Approach | Time per Article | Consistency | Internal Linking |
-| --- | --- | --- | --- |
-| Manual Writing | 4-6 hours | Low | Manual |
-| AI-Assisted Workflow | 15 minutes | High | Automated |
-
-## ${sections[2] || "Step-by-Step Implementation"}
-
-1. Audit your existing sitemap and business profile.
-2. Select low-competition, high-intent keywords.
-3. Build a source-backed outline from top search results.
-4. Add 3 to 8 relevant internal links to your core pages.
-5. Review facts, approve, and publish on a weekly schedule.
-
-${linkLines ? `### Related Resources on Our Site\n\n${linkLines}\n` : ""}
-
-## Frequently Asked Questions
-
-### How long should an SEO blog post be?
-Most competitive informational guides perform best between 1,500 and 2,500 words, depending on search intent and topic depth.
-
-### Should I review AI drafts before publishing?
-Yes. Keeping human review enabled by default ensures accuracy, brand voice, and compliance with search quality guidelines.
-`;
 }

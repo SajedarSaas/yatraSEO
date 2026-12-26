@@ -33,14 +33,6 @@ export async function generateContentPlanForProject(projectId: string, count = 2
       model: FAST_MODEL,
       system: "Extract 4 concise 2-3 word SEO seed keywords for this business.",
       user: `Product: ${project.productSummary}\nAudience: ${project.audience}\nDomain: ${project.domain}\nReturn JSON: { "seeds": string[] }`,
-      fallback: () => ({
-        seeds: [
-          project.domain.split(".")[0],
-          `${project.domain.split(".")[0]} guide`,
-          `${project.domain.split(".")[0]} tips`,
-          `${project.domain.split(".")[0]} tools`,
-        ],
-      }),
     });
 
     // 2. Fetch keyword metrics (FR-05)
@@ -98,27 +90,6 @@ export async function generateContentPlanForProject(projectId: string, count = 2
       system:
         "You are an SEO content strategist. Propose distinct blog article topics with title, mainKeyword, and type ('guide' | 'list' | 'comparison'). Avoid duplicating existing site pages and avoid prohibited topics.",
       user: `Business: ${project.productSummary}\nAudience: ${project.audience}\nLanguage: ${project.language}\nTone: ${project.tone}\nTopics to avoid: ${project.topicsToAvoid || "none"}\n\nExisting pages/topics to NOT duplicate:\n${existingTitles.join("\n")}\n\nAvailable keywords:\n${kwListText}\n\nReturn JSON with at least ${count} topics: { "topics": [{ "title": string, "mainKeyword": string, "type": "guide"|"list"|"comparison" }] }`,
-      fallback: () => {
-        const base = project.name || project.domain;
-        const fallbackTopics: ProposedTopic[] = [];
-        const templates: Array<{ prefix: string; type: "guide" | "list" | "comparison" }> = [
-          { prefix: `Complete Guide to ${base} Workflows`, type: "guide" },
-          { prefix: `10 Best Practices for ${base} Users`, type: "list" },
-          { prefix: `${base} vs Traditional Alternatives`, type: "comparison" },
-          { prefix: `How to Scale Results with ${base}`, type: "guide" },
-          { prefix: `7 Common Mistakes to Avoid in ${base}`, type: "list" },
-        ];
-        for (let i = 0; i < count; i++) {
-          const tpl = templates[i % templates.length];
-          const kw = savedKeywords[i % Math.max(1, savedKeywords.length)]?.keyword || `${base} strategy ${i + 1}`;
-          fallbackTopics.push({
-            title: `${tpl.prefix} (${i + 1})`,
-            mainKeyword: kw,
-            type: tpl.type,
-          });
-        }
-        return { topics: fallbackTopics };
-      },
     });
 
     const maxPosAgg = await prisma.topic.aggregate({
