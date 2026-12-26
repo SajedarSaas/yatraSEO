@@ -2,9 +2,30 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "YatraSEO — AI SEO Blog Agent",
+  metadataBase: new URL("https://yatraseo.sajedar.com"),
+  title: {
+    default: "YatraSEO — AI SEO Blog Agent",
+    template: "%s | YatraSEO",
+  },
   description:
     "Enter your URL. YatraSEO researches keywords, plans articles, writes source-checked drafts, adds internal links, and publishes to WordPress on schedule.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "https://yatraseo.sajedar.com",
+    siteName: "YatraSEO",
+    title: "YatraSEO — AI SEO Blog Agent",
+    description:
+      "Automate keyword research, content planning, source-checked SEO drafting, internal linking, and WordPress publishing.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "YatraSEO — AI SEO Blog Agent",
+    description:
+      "Research keywords, write source-checked SEO articles, and publish to WordPress on schedule.",
+  },
 };
 
 export default function RootLayout({
