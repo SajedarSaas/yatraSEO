@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Grow direct bookings for Nepali tour operators, adventure agencies, helicopter tours, and pilgrimage circuits including Muktinath, Lumbini, Upper Mustang, and Rara Lake with automated SEO content.",
   alternates: { canonical: "/tour-operator-seo-nepal" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "YatraSEO — AI SEO Blog Agent for Travel & SaaS" }],
     type: "website",
     url: PAGE_URL,
     siteName: "YatraSEO",
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
       "Rank Nepal tour packages, helicopter flights, and cultural/pilgrimage itineraries like Muktinath, Lumbini, Upper Mustang, and Rara Lake to cut OTA commissions.",
   },
   twitter: {
+    images: ["/twitter-image"],
     card: "summary_large_image",
     title: "Tour Operator SEO Nepal | YatraSEO",
     description:

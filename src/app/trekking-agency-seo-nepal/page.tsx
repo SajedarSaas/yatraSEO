@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Rank your Everest Base Camp, Annapurna Circuit, Langtang Valley, and Manaslu trek pages higher on Google to win direct international bookings without paying OTA commissions.",
   alternates: { canonical: "/trekking-agency-seo-nepal" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "YatraSEO — AI SEO Blog Agent for Travel & SaaS" }],
     type: "website",
     url: PAGE_URL,
     siteName: "YatraSEO",
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
       "Build source-checked trek guides, keyword clusters, and WordPress-ready articles for Everest Base Camp, Annapurna Circuit, Langtang, and Manaslu to capture direct USD/EUR bookings.",
   },
   twitter: {
+    images: ["/twitter-image"],
     card: "summary_large_image",
     title: "SEO for Trekking Agencies in Nepal | YatraSEO",
     description:

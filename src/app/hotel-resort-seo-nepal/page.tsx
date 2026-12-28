@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Capture direct room bookings for boutique hotels and resorts in Kathmandu, Pokhara, Chitwan, and Nagarkot with targeted local SEO guides and automated WordPress publishing.",
   alternates: { canonical: "/hotel-resort-seo-nepal" },
   openGraph: {
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "YatraSEO — AI SEO Blog Agent for Travel & SaaS" }],
     type: "website",
     url: PAGE_URL,
     siteName: "YatraSEO",
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
       "Rank Pokhara lakeside boutique hotels, Kathmandu heritage stays, Chitwan jungle resorts, and Nagarkot sunrise resorts directly on Google to cut OTA commissions.",
   },
   twitter: {
+    images: ["/twitter-image"],
     card: "summary_large_image",
     title: "Hotel & Resort SEO Nepal | YatraSEO",
     description:
