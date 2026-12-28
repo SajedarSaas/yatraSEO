@@ -1,30 +1,55 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://yatraseo.sajedar.com"),
   title: {
-    default: "YatraSEO — AI SEO Blog Agent",
+    default: "YatraSEO — AI SEO Blog Agent for Travel & SaaS",
     template: "%s | YatraSEO",
   },
   description:
-    "Enter your URL. YatraSEO researches keywords, plans articles, writes source-checked drafts, adds internal links, and publishes to WordPress on schedule.",
-  alternates: {
-    canonical: "/",
-  },
+    "Enter your website URL. YatraSEO crawls your site, researches keywords, plans 20+ topics, writes source-checked 2,500-word SEO articles with internal links, and publishes to WordPress (Yoast & Rank Math) or signed Webhooks on schedule.",
+  keywords: [
+    "AI SEO blog agent",
+    "automated SEO content",
+    "WordPress SEO automation",
+    "Yoast Rank Math auto publish",
+    "source-checked AI articles",
+    "internal linking automation",
+    "Nepal travel SEO",
+    "trekking agency SEO Nepal",
+    "hotel resort SEO Nepal",
+    "tour operator SEO Nepal",
+    "SaaS blog automation",
+  ],
+  authors: [{ name: "YatraSEO", url: "https://yatraseo.sajedar.com" }],
+  creator: "YatraSEO",
+  publisher: "Sajedar.com",
   openGraph: {
     type: "website",
-    url: "https://yatraseo.sajedar.com",
+    locale: "en_US",
     siteName: "YatraSEO",
-    title: "YatraSEO — AI SEO Blog Agent",
+    title: "YatraSEO — AI SEO Blog Agent for Travel & SaaS",
     description:
-      "Automate keyword research, content planning, source-checked SEO drafting, internal linking, and WordPress publishing.",
+      "Automate keyword research, content planning, source-checked SEO drafting, internal linking, and WordPress publishing on schedule.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "YatraSEO — AI SEO Blog Agent",
+    title: "YatraSEO — AI SEO Blog Agent for Travel & SaaS",
     description:
-      "Research keywords, write source-checked SEO articles, and publish to WordPress on schedule.",
+      "Research keywords, write source-checked SEO articles, and auto-publish to WordPress or Webhooks on schedule.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
@@ -44,10 +69,31 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
         <div className="flex-1">{children}</div>
-        <footer className="border-t border-slate-200/80 py-6 text-center text-xs text-slate-500">
-          <a href="https://sajedar.com" target="_blank" rel="noopener" className="hover:text-slate-800 transition-colors">
-            Part of Sajedar.com
-          </a>
+        <footer className="border-t border-slate-200/80 bg-white py-6 px-6 text-xs text-slate-500">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <nav
+              aria-label="Nepal Travel SEO Solutions"
+              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+            >
+              <Link href="/trekking-agency-seo-nepal" className="hover:text-slate-800 transition-colors">
+                Trekking Agency SEO Nepal
+              </Link>
+              <Link href="/hotel-resort-seo-nepal" className="hover:text-slate-800 transition-colors">
+                Hotel &amp; Resort SEO Nepal
+              </Link>
+              <Link href="/tour-operator-seo-nepal" className="hover:text-slate-800 transition-colors">
+                Tour Operator SEO Nepal
+              </Link>
+            </nav>
+            <a
+              href="https://sajedar.com"
+              target="_blank"
+              rel="noopener"
+              className="hover:text-slate-800 transition-colors"
+            >
+              Part of Sajedar.com
+            </a>
+          </div>
         </footer>
       </body>
     </html>

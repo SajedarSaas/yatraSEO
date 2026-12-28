@@ -2,24 +2,30 @@ import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://yatraseo.sajedar.com";
-  const now = new Date();
+  const lastModified = new Date("2026-12-28");
 
   return [
     {
       url: baseUrl,
-      lastModified: now,
+      lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${baseUrl}/trekking-agency-seo-nepal`,
-      lastModified: now,
+      lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/hotel-resort-seo-nepal`,
-      lastModified: now,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tour-operator-seo-nepal`,
+      lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
     },

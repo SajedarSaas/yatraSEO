@@ -1,0 +1,28 @@
+# YatraSEO
+
+> YatraSEO (https://yatraseo.sajedar.com) is an AI SEO Blog Agent built for travel companies, hospitality brands, and SaaS teams. Enter a website URL and YatraSEO crawls the site, researches keywords, plans 20+ non-duplicate article topics, writes source-checked 1,500–4,000 word SEO articles with cover images and internal links, and publishes on schedule to WordPress (with Yoast and Rank Math metadata) or signed Webhooks.
+
+Part of [Sajedar.com](https://sajedar.com).
+
+## How YatraSEO Works
+
+1. **Crawl & Keyword Plan**: Respects `robots.txt`, crawls up to 200 sitemap pages, builds an editable business profile, and proposes 20+ non-duplicate SEO topics with search volume and difficulty context.
+2. **Source-Checked Writing**: Analyzes top-10 search results, generates SEO meta title and description, drafts 1,500–4,000 word (default 2,500-word) articles with structured tables and FAQs, creates a cover image, inserts 3–8 relevant internal links, and flags unsupported claims for review.
+3. **Review & Auto-Publish**: Manual approval by default inside a built-in rich editor, plus optional weekly scheduled auto-publishing directly to WordPress REST API (supporting draft or publish status, idempotent updates, Yoast `_yoast_wpseo_*` and Rank Math `rank_math_*` fields) or any signed Webhook.
+
+## Pricing
+
+- **Free Trial**: 3 free credits on signup (1 credit = 1 full source-checked article). Unused credits roll over.
+- **Starter — $39/month**: 8 SEO articles/month, keyword research & 20+ topic plan, WordPress & signed Webhook publishing, cover images, and internal linking.
+- **Growth — $99/month**: 25 SEO articles/month, everything in Starter, auto-refill content plan, and weekly auto-publish schedule.
+
+## Core Pages
+
+- [YatraSEO Home](https://yatraseo.sajedar.com/): Overview, 3-step workflow, pricing plans, Nepal travel SEO solutions, and FAQs.
+- [Trekking Agency SEO Nepal](https://yatraseo.sajedar.com/trekking-agency-seo-nepal): SEO content workflows and keyword clusters for Nepali trekking agencies targeting Everest Base Camp, Annapurna Circuit, Langtang Valley, and Manaslu direct bookings.
+- [Hotel & Resort SEO Nepal](https://yatraseo.sajedar.com/hotel-resort-seo-nepal): Direct-booking SEO guides and keyword clusters for boutique hotels and resorts in Kathmandu, Pokhara, Chitwan, and Nagarkot.
+- [Tour Operator SEO Nepal](https://yatraseo.sajedar.com/tour-operator-seo-nepal): Organic search workflows for Nepali tour operators, adventure agencies, helicopter tours, and pilgrimage/cultural itineraries (Muktinath, Lumbini, Upper Mustang, Rara Lake).
+
+## Related
+
+- [Sajedar.com](https://sajedar.com): Parent platform powering YatraSEO and companion business tools.
