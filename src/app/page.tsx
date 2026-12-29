@@ -97,8 +97,9 @@ export default function LandingPage() {
         url: "https://yatraseo.sajedar.com",
         parentOrganization: {
           "@type": "Organization",
-          name: "Sajedar.com",
-          url: "https://sajedar.com",
+          "@id": "https://www.sajedar.com/#organization",
+          name: "Sajedar",
+          url: "https://www.sajedar.com",
         },
       },
       {
